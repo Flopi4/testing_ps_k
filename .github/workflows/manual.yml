@@ -1,0 +1,23 @@
+name: Manual workflow
+
+on:
+  workflow_dispatch:
+    inputs:
+      name:
+        description: "Name for greeting"
+        required: false
+        default: "Executer"
+        type: string
+
+jobs:
+  greeting:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Show input
+        run: echo "Input name = ${{ github.event.inputs.name }}"
+      - name: Send greeting
+        if: github.event.inputs.name != 'Executer'
+        run: echo "Hello ${{ github.event.inputs.name }}"
+      - name: Greeting skipped notice
+        if: github.event.inputs.name == 'Executer'
+        run: echo "Default name, greeting step was skipped"
