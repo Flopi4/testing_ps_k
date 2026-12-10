@@ -1,0 +1,40 @@
+name: Multiple jobs
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_third:
+        description: "Run third job"
+        type: boolean
+        default: true
+
+jobs:
+  name_one:
+    name: Run first Job
+    runs-on: ubuntu-latest
+    steps:
+      - name: First
+        run: echo "First"
+  name_two:
+    name: Run Second Job
+    runs-on: ubuntu-latest
+    steps:
+      - name: Second
+        run: echo "Second"
+  name_three:
+    name: Run Third Job (tests)
+    needs: [name_one, name_two]
+    if: ${{ inputs.run_third }}
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: 05_github_actions
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Run tests
+        run: pytest -v
